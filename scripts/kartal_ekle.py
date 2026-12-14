@@ -2,7 +2,7 @@
 """
 Eksik ilceyi (Kartal) indirip mevcut veri/model_saatlik.csv ve model_gunluk.csv'ye ekler.
 veri_cek.py ile AYNI klasorde olmali (onun fonksiyonlarini kullanir).
-Calistir: python kartal_ekle.py
+Calistir: python scripts/kartal_ekle.py
 """
 import pandas as pd
 
@@ -44,4 +44,4 @@ h.to_csv(hucre_yolu, index=False)
 
 print("\nIlce basina satir sayisi:")
 print(saatlik.groupby("ilce").size().to_string())
-print("\nBitti. Simdi: python model_egit.py")
+print("\nBitti. Simdi: python scripts/build_ozone_climate_projection.py")
