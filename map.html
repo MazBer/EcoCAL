@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07110d">
+  <title>EcoCAL — İlçe Bazında Hava Kalitesi</title>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="map.css?v=1">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><path d="M31.5 8.5C21 9 13 15 11.5 25.5c6.5-1 11-4.5 13.5-10.5-1.5 8-6 12.5-14 15 8.5 3 18-1.5 20.5-21.5Z" fill="currentColor"/></svg>
+        </div>
+        <div><strong>EcoCAL</strong><span>İstanbul çevre verileri</span></div>
+      </div>
+      <nav class="main-nav" aria-label="Ana menü">
+        <a class="nav-item" href="index.html">
+          <svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg>
+          Genel görünüm
+        </a>
+        <a class="nav-item" href="datasets.html">
+          <svg viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Zm0 2.3 5.2 2.6L12 10.5 6.8 7.9 12 5.3ZM6 9.5l5 2.5v6l-5-2.5v-6Zm7 8.5v-6l5-2.5v6l-5 2.5Z"/></svg>
+          Veri setleri
+        </a>
+        <a class="nav-item active" href="map.html">
+          <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 10a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>
+          İlçe haritası
+        </a>
+      </nav>
+      <div class="sidebar-data"><span>Veri güncellemesi</span><strong><i></i> İBB saatlik ölçümleri</strong></div>
+    </aside>
+
+    <main class="main-content map-main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">MEKÂNSAL VERİ GÖRÜNÜMÜ</p>
+          <h1>İlçe Bazında Hava Kalitesi</h1>
+        </div>
+        <span class="status-pill"><i></i> İBB ölçüm ağı</span>
+      </header>
+
+      <section class="map-intro">
+        <div>
+          <p>İstanbul’un 39 ilçesini haritada inceleyin. Renkler, İBB ölçüm istasyonlarının yıllık ortalamalarını gösterir.</p>
+          <span>İlçede istasyon ölçümü yoksa alan gri görünür; değer tahmin edilmez.</span>
+        </div>
+        <div class="map-controls">
+          <label for="pollutant-select">Kirletici</label>
+          <select id="pollutant-select">
+            <option value="pm10">PM10</option>
+            <option value="no2">NO₂</option>
+            <option value="o3">O₃</option>
+          </select>
+          <label for="map-year">Yıl</label>
+          <select id="map-year"></select>
+        </div>
+      </section>
+
+      <section class="map-summary" aria-live="polite">
+        <div><span>İLÇE SAYISI</span><strong>39</strong></div>
+        <div><span>ÖLÇÜM BULUNAN</span><strong id="measured-count">—</strong></div>
+        <div><span>ÖLÇÜMLÜ İLÇE ORT.</span><strong id="city-average">—</strong></div>
+        <div><span>DÖNEM</span><strong id="period-label">—</strong></div>
+      </section>
+
+      <section class="map-layout">
+        <article class="map-card">
+          <div class="map-card-heading">
+            <div><h2 id="map-title">İlçelere göre PM10</h2><p id="map-subtitle">Yıllık istasyon ortalaması · µg/m³</p></div>
+            <span class="map-badge">İLÇE DÜZEYİ</span>
+          </div>
+          <div class="map-visual" id="map-visual">
+            <svg id="district-map" role="img" aria-label="İstanbul ilçeleri hava kalitesi haritası"></svg>
+            <div class="map-tooltip" id="map-tooltip" role="tooltip"></div>
+          </div>
+          <div class="map-legend">
+            <span>Ölçüm yok</span><i class="no-data-swatch"></i>
+            <span>Göreli düşük</span><div class="gradient-legend"></div><span>Göreli yüksek</span>
+          </div>
+          <p class="map-attribution">Sınırlar: <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a> (TUR ADM2, 2021; OpenStreetMap kaynaklı, ODbL 1.0). Değerler: <a href="https://data.ibb.gov.tr/" target="_blank" rel="noopener">İBB Açık Veri</a>.</p>
+        </article>
+
+        <aside class="district-panel">
+          <div class="district-panel-heading">
+            <div><p>İLÇE LİSTESİ</p><h2>Değerler ve kapsama</h2></div>
+            <span id="rank-label">—</span>
+          </div>
+          <div class="district-table-wrap">
+            <table>
+              <thead><tr><th>İlçe</th><th>Ort.</th><th>İst.</th></tr></thead>
+              <tbody id="district-rows"></tbody>
+            </table>
+          </div>
+          <div class="district-note">
+            <strong>Okuma notu</strong>
+            <p>İlçe değeri, eşleşen istasyonların yıllık ortalamalarının eşit ağırlıklı ortalamasıdır. Bu değerler ilçenin tamamındaki kişisel maruziyeti temsil etmez.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="map-method">
+        <div><span>01</span><p><strong>İBB istasyon kayıtları</strong> saatlik PM10, NO₂ ve O₃ ölçümlerini içerir.</p></div>
+        <div><span>02</span><p>Her istasyon için geçerli saatlerin <strong>yıllık aritmetik ortalaması</strong> hesaplanır.</p></div>
+        <div><span>03</span><p>İstasyon adlarıyla ilçesi belirlenebilen kayıtlar gruplanır; <strong>ölçümsüz ilçeler boş</strong> kalır.</p></div>
+      </section>
+      <p class="mapping-warning">İBB saatlik dosyasında koordinat alanı bulunmadığından, istasyon–ilçe bağlantısı yalnızca açıkça eşleşen yer adlarına göre yapılmıştır. D-100 ve Mobil gibi ilçesi net olmayan istasyonlar harita ortalamasına katılmadı. 2026 verisi 14 Aralık’a kadar olan kısmi dönemdir.</p>
+    </main>
+  </div>
+  <script src="map.js?v=1"></script>
+</body>
+</html>
