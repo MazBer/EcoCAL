@@ -8,4 +8,6 @@ Kullanabileceğimizi düşündüğümüz veri setleri araştırdık ve bunları 
 Yemek geldi, ara verdik. Veri toplama konusunda spesifik hedefler belirledik. Veri toplama konusunda yapay zekadan yardım almaya başladık. Çok fazla veri setinin yönetimi zor. İlk tasarımlar ortaya çıkmaya başladı.
 
 ## 13.00 - 14.00
-Prototip web arayüzü üzerinde çalışmaları hızlandırdık.
+Prototip web arayüzü üzerinde çalışmaları hızlandırdık. Yeni verisetleri eklendi. Sunum hazırlıkları yapılmaya başlandı.
+
+## 14.00 - 15.00

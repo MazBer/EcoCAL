@@ -128,11 +128,11 @@ function pearson(rows, keyA, keyB) {
 function findLargestJump(rows, key) {
   const validRows = rows.filter(row => Number.isFinite(row[key]));
   if (validRows.length < 2) return null;
-  let best = { previousYear: validRows[0].year, year: validRows[1].year, delta: -Infinity };
+  let best = null;
   validRows.forEach((row, index) => {
     if (index === 0) return;
     const delta = ((row[key] - validRows[index - 1][key]) / validRows[index - 1][key]) * 100;
-    if (Math.abs(delta) > Math.abs(best.delta)) {
+    if (!best || Math.abs(delta) > Math.abs(best.delta)) {
       best = { previousYear: validRows[index - 1].year, year: row.year, delta };
     }
   });
@@ -310,12 +310,12 @@ function renderForecast(rows) {
   const currentYear = lastYear ?? 2024;
 
   grid.innerHTML = activeKeys.map(key => {
-    const current = rows[rows.length - 1]?.[key];
+    const latestObservation = [...rows].reverse().find(row => Number.isFinite(row[key]));
+    const current = latestObservation?.[key] ?? null;
     const trend = linearForecast(rows, key, 2074);
     const status = forecastStatus(key, current, trend);
     const yearsHtml = targetYears.map(year => {
-      const predicted = linearForecast(rows, key, year);
-      const bounded = key === "traffic" && predicted != null ? Math.max(0, Math.min(100, predicted)) : predicted;
+      const bounded = boundedForecast(key, linearForecast(rows, key, year));
       return `<div><span>${year}</span><b>${bounded == null ? "—" : formatValue(key, bounded)}</b></div>`;
     }).join("");
 
@@ -323,7 +323,7 @@ function renderForecast(rows) {
       <article class="forecast-card" style="--series-color:${variables[key].color}">
         <div class="forecast-card-header"><i></i><strong>${variables[key].label}</strong></div>
         <div class="forecast-years">${yearsHtml}</div>
-        <p><strong>${status}</strong> · ${currentYear} sonrası doğrusal trendin çıktısıdır.</p>
+        <p><strong>${status}</strong> · Son gözlem: ${latestObservation ? latestObservation.year : "yok"}. Doğrusal trend senaryosudur.</p>
       </article>`;
   }).join("");
 }
@@ -413,7 +413,20 @@ function render() {
     if (minYear === maxYear) return margin.left + plotW / 2;
     return margin.left + ((year - minYear) / (maxYear - minYear)) * plotW;
   };
+  const visibleKeys = selected.filter(key => !hiddenSeries.has(key));
+  const step = rows.length > 1 ? plotW / (rows.length - 1) : plotW;
+  const labelEvery = Math.max(1, Math.ceil(38 / Math.max(step, 1)));
+  rows.forEach((row, index) => {
+    const hasVisibleValue = visibleKeys.some(key => Number.isFinite(row[key]));
+    if (hasVisibleValue || rows.length < 2) return;
+    const halfStep = step / 2;
+    const left = index === 0 ? margin.left : xFor(row.year) - halfStep;
+    const right = index === rows.length - 1 ? width - margin.right : xFor(row.year) + halfStep;
+    html += `<rect x="${left}" y="${margin.top}" width="${Math.max(0, right - left)}" height="${plotH}" fill="#f3f5f2" opacity=".8"/>`;
+    html += `<text x="${xFor(row.year)}" y="${margin.top + 13}" text-anchor="middle" fill="#9aa49d" font-size="8">Veri yok</text>`;
+  });
   rows.forEach((d, i) => {
+    if (i !== 0 && i !== rows.length - 1 && i % labelEvery !== 0) return;
     const x = xFor(d.year);
     html += `<text x="${x}" y="${height - 13}" text-anchor="middle" fill="#929d96" font-size="10">${d.year}</text>`;
   });
@@ -444,10 +457,15 @@ function render() {
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
   svg.innerHTML = html;
 
-  document.getElementById("chart-legend").innerHTML = [metric, ...selectedVariables].map(key => `
-    <span class="legend-item ${hiddenSeries.has(key) ? "off" : ""}" data-key="${key}">
-      <i style="background:${key === metric ? variables[metric].color : variables[key].color}"></i>${variables[key].label}
-    </span>`).join("");
+  document.getElementById("chart-legend").innerHTML = [metric, ...selectedVariables].map(key => {
+    const availableYears = rows.filter(row => Number.isFinite(row[key])).map(row => row.year);
+    const coverage = availableYears.length
+      ? `${availableYears[0]}–${availableYears[availableYears.length - 1]}`
+      : "veri yok";
+    return `<span class="legend-item ${hiddenSeries.has(key) ? "off" : ""}" data-key="${key}">
+      <i style="background:${variables[key].color}"></i>${variables[key].label}<small>${coverage}</small>
+    </span>`;
+  }).join("");
 
   document.querySelectorAll(".legend-item").forEach(item => {
     item.addEventListener("click", () => toggleSeries(item.dataset.key));
@@ -544,11 +562,7 @@ document.getElementById("refresh-button").addEventListener("click", event => {
 populateYearSelects();
 updateRange();
 render();
-window.addEventListener("resize", () => {
-  render();
-  const rows = getFilteredData();
-  if (typeof renderForecastChart === "function") renderForecastChart(rows);
-});
+window.addEventListener("resize", render);
 
 fetch("data/kandilli/annual_2024.json")
   .then(response => {
