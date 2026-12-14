@@ -32,6 +32,7 @@ let startYear = 2015;
 let endYear = 2026;
 let selectedVariables = new Set(["population", "vehicles"]);
 let hiddenSeries = new Set();
+let climateProjection = null;
 
 const metricSelect = document.getElementById("metric-select");
 const startSelect = document.getElementById("start-year");
@@ -328,6 +329,119 @@ function renderForecast(rows) {
   }).join("");
 }
 
+function formatClimateNumber(value, digits = 1, signed = false) {
+  const formatted = Number(value).toLocaleString("tr-TR", { maximumFractionDigits: digits });
+  return signed && value > 0 ? `+${formatted}` : formatted;
+}
+
+function renderClimateChart() {
+  const svg = document.getElementById("climate-chart");
+  const wrap = svg.parentElement;
+  const width = wrap.clientWidth || 640;
+  const height = 250;
+  const margin = { top: 16, right: 24, bottom: 36, left: 52 };
+  const plotWidth = width - margin.left - margin.right;
+  const plotHeight = height - margin.top - margin.bottom;
+  const scenarios = climateProjection.scenarios;
+  const selectedWarming = new Set(
+    [...document.querySelectorAll("#climate-scenario-controls input:checked")]
+      .map(input => Number(input.value))
+  );
+  const visible = scenarios.filter(item => selectedWarming.has(item.warmingC));
+  const yValues = visible.flatMap(item => item.additionalExceedanceDaysBootstrap95);
+  const rawMin = Math.min(0, ...yValues);
+  const rawMax = Math.max(1, ...yValues);
+  const padding = Math.max((rawMax - rawMin) * 0.12, 0.5);
+  const yMin = rawMin - padding;
+  const yMax = rawMax + padding;
+  const xFor = warming => margin.left + ((warming - 1) / 2) * plotWidth;
+  const yFor = value => margin.top + (yMax - value) / (yMax - yMin) * plotHeight;
+  let html = "";
+
+  for (let tick = 0; tick <= 4; tick++) {
+    const value = yMin + (yMax - yMin) * tick / 4;
+    const y = yFor(value);
+    html += `<line x1="${margin.left}" y1="${y}" x2="${width - margin.right}" y2="${y}" stroke="${Math.abs(value) < 1e-8 ? "#aebbb1" : "#edf0ec"}" stroke-width="${Math.abs(value) < 1e-8 ? 1.5 : 1}" ${Math.abs(value) < 1e-8 ? 'stroke-dasharray="4 4"' : ""}/>`;
+    html += `<text x="${margin.left - 8}" y="${y + 3}" text-anchor="end" fill="#929d96" font-size="9">${formatClimateNumber(value, 1)}</text>`;
+  }
+  [1, 2, 3].forEach(warming => {
+    html += `<text x="${xFor(warming)}" y="${height - 12}" text-anchor="middle" fill="#68766e" font-size="10">+${warming}°C</text>`;
+  });
+
+  if (visible.length > 1) {
+    const upper = visible.map(item => `${xFor(item.warmingC)},${yFor(item.additionalExceedanceDaysBootstrap95[1])}`);
+    const lower = [...visible].reverse().map(item => `${xFor(item.warmingC)},${yFor(item.additionalExceedanceDaysBootstrap95[0])}`);
+    html += `<path d="M${upper.join(" L")} L${lower.join(" L")} Z" fill="#4d9d75" opacity=".14"/>`;
+  }
+  if (visible.length > 1) {
+    html += `<path d="${visible.map((item, index) => `${index ? "L" : "M"}${xFor(item.warmingC)},${yFor(item.additionalExceedanceDaysPerSummer)}`).join(" ")}" fill="none" stroke="#347b56" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  visible.forEach(item => {
+    const x = xFor(item.warmingC);
+    const low = item.additionalExceedanceDaysBootstrap95[0];
+    const high = item.additionalExceedanceDaysBootstrap95[1];
+    const y = yFor(item.additionalExceedanceDaysPerSummer);
+    const title = `+${item.warmingC}°C: ${formatClimateNumber(item.additionalExceedanceDaysPerSummer, 1, true)} gün/yaz; bootstrap %95 ${formatClimateNumber(low, 1, true)} ile ${formatClimateNumber(high, 1, true)}`;
+    html += `<g><title>${title}</title><line x1="${x}" y1="${yFor(high)}" x2="${x}" y2="${yFor(low)}" stroke="#347b56" stroke-width="2"/>`;
+    html += `<line x1="${x - 5}" y1="${yFor(high)}" x2="${x + 5}" y2="${yFor(high)}" stroke="#347b56" stroke-width="2"/>`;
+    html += `<line x1="${x - 5}" y1="${yFor(low)}" x2="${x + 5}" y2="${yFor(low)}" stroke="#347b56" stroke-width="2"/>`;
+    html += `<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#347b56" stroke-width="2.5"/></g>`;
+  });
+  if (!visible.length) {
+    html += `<text x="${width / 2}" y="${height / 2}" text-anchor="middle" fill="#8b9690" font-size="12">Grafikte göstermek için bir senaryo seçin</text>`;
+  }
+
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  svg.innerHTML = html;
+}
+
+function renderClimatePenalty() {
+  if (!climateProjection) return;
+  const { metadata, temperatureEffect, baseline, validation, scenarios } = climateProjection;
+  const [credibleLow, credibleHigh] = temperatureEffect.posteriorCredible95;
+  const [bootstrapLow, bootstrapHigh] = temperatureEffect.bootstrap95;
+  document.getElementById("climate-k").textContent =
+    `${formatClimateNumber(temperatureEffect.estimate, 2, true)} µg/m³`;
+  document.getElementById("climate-k-interval").textContent =
+    `Bayesyen inanılırlık %95: ${formatClimateNumber(credibleLow, 2, true)}–${formatClimateNumber(credibleHigh, 2, true)} · Bootstrap %95: ${formatClimateNumber(bootstrapLow, 2, true)}–${formatClimateNumber(bootstrapHigh, 2, true)}`;
+  document.getElementById("climate-baseline").textContent =
+    `${formatClimateNumber(baseline.expectedExceedanceDaysPerSummer)} gün`;
+  document.getElementById("climate-baseline-interval").textContent =
+    `Bootstrap %95: ${formatClimateNumber(baseline.bootstrap95[0])}–${formatClimateNumber(baseline.bootstrap95[1])} gün/yaz · Tarihsel model çıktısı: ${formatClimateNumber(baseline.historicalModelledExceedanceDaysPerSummer)} gün/yaz`;
+  document.getElementById("climate-rmse").textContent =
+    `${formatClimateNumber(validation.ozoneRmseUgM3, 1)} µg/m³`;
+  document.getElementById("climate-status").textContent =
+    `${metadata.period.startYear}–${metadata.period.endYear} · ${metadata.districts.length} ilçe · ${metadata.observationCount.toLocaleString("tr-TR")} ilçe-gün kaydı`;
+
+  document.getElementById("climate-scenario-cards").innerHTML = scenarios.map(item => `
+    <article class="climate-scenario-card" data-scenario="${item.warmingC}">
+      <div><strong>+${item.warmingC}°C</strong><span>Isınma senaryosu</span></div>
+      <p>Ozon değişimi: <b>${formatClimateNumber(item.ozoneChangeUgM3, 1, true)} µg/m³</b><br>
+      Eşik aşımı: <b>${formatClimateNumber(item.additionalExceedanceDaysPerSummer, 1, true)} gün/yaz</b><br>
+      Bootstrap %95: ${formatClimateNumber(item.additionalExceedanceDaysBootstrap95[0], 1, true)}–${formatClimateNumber(item.additionalExceedanceDaysBootstrap95[1], 1, true)} gün</p>
+      <small>Toplam beklenen: ${formatClimateNumber(item.expectedExceedanceDaysPerSummer, 1)} gün/yaz</small>
+    </article>`).join("");
+  document.querySelectorAll(".climate-scenario-card").forEach(card => {
+    const control = document.querySelector(`#climate-scenario-controls input[value="${card.dataset.scenario}"]`);
+    card.classList.toggle("is-off", !control.checked);
+  });
+
+  const strongestScenario = scenarios[scenarios.length - 1];
+  const probabilityText =
+    `Bayesyen posterior örneklerinde sıcaklık katsayısının pozitif olma oranı ${(temperatureEffect.probabilityPositive * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1 })}%; bu örneklem oranıdır, nedensellik göstermez.`;
+  document.getElementById("climate-commentary").innerHTML =
+    `<strong>Veri odaklı yorum:</strong> +3°C senaryosunda ortalama model ilçesi için beklenen ek aşım ${formatClimateNumber(strongestScenario.additionalExceedanceDaysPerSummer, 1, true)} gün/yaz (bootstrap %95: ${formatClimateNumber(strongestScenario.additionalExceedanceDaysBootstrap95[0], 1, true)}–${formatClimateNumber(strongestScenario.additionalExceedanceDaysBootstrap95[1], 1, true)}). ${probabilityText} Bu ilişki, diğer model girdileri sabitken hesaplanmıştır; nedensellik veya tüm İstanbul için kesin gün sayısı anlamına gelmez.`;
+
+  document.getElementById("climate-method-copy").innerHTML = `
+    <p><strong>Veri:</strong> ${metadata.source}. Ozon serisi atmosfer kimyası model çıktısıdır, istasyon ölçümü değildir. Haziran–Ağustos ${metadata.period.startYear}–${metadata.period.endYear}; ${metadata.districts.join(", ")} ilçeleri, ${metadata.observationCount.toLocaleString("tr-TR")} ilçe-gün kaydı. ${metadata.coverageNote}</p>
+    <p><strong>Model:</strong> Günlük en yüksek 8 saatlik ozon ortalaması; sıcaklığın doğrusal ve karesel terimleri, güneş ışınımı, nem, rüzgâr, yağış, NO₂, yaz içi mevsimsellik, yıl eğilimi ve ilçe sabit etkileriyle Bayesyen regresyon. k, ortalama yaz sıcaklığındaki marjinal değişimdir; diğer etkenler sabit tutulur.</p>
+    <p><strong>Belirsizlik:</strong> k aralığı Bayesyen posterior %95 inanılırlık aralığıdır. Senaryo bantları, yaz yıllarını bütün olarak yeniden örnekleyen ${metadata.bootstrapReplicates} bootstrap tekrarındaki katsayı ve artık belirsizliğinden elde edilir. Doğrulama, bir yaz yılını sırayla dışarıda bırakan çapraz doğrulamadır.</p>
+    <p><strong>Eşik yorumu:</strong> ${metadata.thresholdNote} Aşım sayısı, dört model ilçesindeki beklenen günlük olasılıkların ortalamasından tipik ilçe-yaz başına hesaplanır; ilçe sayıları toplanarak İstanbul geneli toplam gün üretilmez.</p>
+    <p><strong>Sınırlar:</strong> ${metadata.interpretationNote} ${metadata.uncertaintyNote}</p>`;
+
+  renderClimateChart();
+}
+
 function renderAssessment(rows) {
   const metric = metricSelect.value;
   const metricName = variables[metric].label;
@@ -606,3 +720,33 @@ fetch("ibb_hava/annual_2021_2026.json")
     render();
   })
   .catch(error => console.error(error.message));
+
+document.getElementById("climate-scenario-controls").addEventListener("change", event => {
+  if (!event.target.matches('input[type="checkbox"]') || !climateProjection) return;
+  document.querySelectorAll(".climate-scenario-card").forEach(card => {
+    const control = document.querySelector(`#climate-scenario-controls input[value="${card.dataset.scenario}"]`);
+    card.classList.toggle("is-off", !control.checked);
+  });
+  renderClimateChart();
+});
+
+fetch("data/ozone_climate_projection.json")
+  .then(response => {
+    if (!response.ok) throw new Error("Ozon iklim senaryosu modeli yüklenemedi");
+    return response.json();
+  })
+  .then(result => {
+    if (!result.temperatureEffect || !result.baseline || !Array.isArray(result.scenarios)) {
+      throw new Error("Ozon iklim senaryosu çıktısının şeması geçersiz");
+    }
+    climateProjection = result;
+    renderClimatePenalty();
+  })
+  .catch(error => {
+    const status = document.getElementById("climate-status");
+    status.textContent = "Model yüklenemedi";
+    status.classList.add("is-error");
+    document.getElementById("climate-commentary").textContent =
+      "Senaryo değerlendirmesi gösterilemiyor. Model JSON çıktısının mevcut ve geçerli olduğunu kontrol edin.";
+    console.error(error.message);
+  });

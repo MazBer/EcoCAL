@@ -25,3 +25,29 @@
     Daha Fazla Animasyon ve Canlı Renk Dili: Arayüze akıcı geçiş animasyonları, grafik çizim/güncelleme animasyonları, hover/seçim mikro-etkileşimleri ve her değişkeni kolay ayırt edilebilir kılan canlı, uyumlu bir renk paleti kazandır (koyu/açık tema veya okunaklı kontrast dengesini koruyarak).
 
     Grafik Altı Yorum ve Durum Değerlendirmeleri: Seçilen değişkenler ve yıl aralığına göre değişen, grafiklerin altında yer alan dinamik bir yorum ve değerlendirme alanı oluştur. Bu bölümde seçili etmenlerle hava kirliliği arasındaki eğilimleri özetle, öne çıkan sıçrama veya düşüş dönemlerine dikkat çek ve olası ilişkiler hakkında açıklayıcı, veri odaklı değerlendirmeler yaz (korelasyon ile kesin neden-sonuç farkını da gözeterek).
+
+---
+
+1. Gelecek Projeksiyonu ve İstatistiksel / Bayesyen Modelleme:
+
+    Geçmiş yıllara ait hava kirliliği ve ilişkili değişken verileriyle eğitilmiş bir tahmin modeli kur.
+
+    Bayesyen yaklaşım ve katsayı belirleme ile sıcaklık ve ilişkili etmenlerin ozon (ve diğer kirleticiler) üzerindeki etkisini olasılıksal olarak modelle.
+
+    "1°C ısınma = +k µg/m³ ozon" dönüşüm katsayısını nokta değerin yanı sıra güven/inanılırlık aralığıyla (örneğin alt-üst aralık / posterior dağılım) tahmin et.
+
+    Tahmin ve projeksiyonlardaki belirsizlik aralıklarını bootstrap yöntemiyle hesapla ve arayüzde görselleştirilebilir çıktı formatında sun.
+
+2. "Isınan İstanbul Bize Ne Kadar Ceza Kesecek?" Simülasyonu:
+
+    Eğitilmiş model üzerinden yaz günlerinin sıcaklık değerlerini +1°C, +2°C ve +3°C senaryolarında kaydır.
+
+    Her senaryo için DSÖ (WHO) ozon sınırını (8 saatlik ortalama 100 µg/m³) aşan gün sayısındaki artışı hesapla ve bunu "iklim cezası" metriği olarak raporla.
+
+    Senaryolar arasındaki farkları, belirsizlik/bootstrap aralıklarını ve elde edilen sonuçların ne anlama geldiğini açık, anlaşılır ve veri odaklı yorumlarla sun.
+
+3. Web Arayüzü Entegrasyonu ve Çıktı Yapısı:
+
+    Senaryo seçimi (+1°C, +2°C, +3°C), katsayı (k) aralığı, bootstrap belirsizlik bantları ve DSÖ 100 µg/m³ eşik aşımı gün sayısı artışını grafiklere ve özet kartlara aktaracak net bir veri/API çıktısı kurgula.
+
+    Model varsayımlarını, belirsizlik kaynaklarını ve istatistiksel sınırları şeffaf biçimde açıkla.
