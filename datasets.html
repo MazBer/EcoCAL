@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07110d">
+  <title>EcoCAL — Veri Setleri</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="datasets.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><path d="M31.5 8.5C21 9 13 15 11.5 25.5c6.5-1 11-4.5 13.5-10.5-1.5 8-6 12.5-14 15 8.5 3 18-1.5 20.5-21.5Z" fill="currentColor"/></svg>
+        </div>
+        <div><strong>EcoCAL</strong><span>İstanbul çevre verileri</span></div>
+      </div>
+      <nav class="main-nav" aria-label="Ana menü">
+        <a class="nav-item" href="index.html">
+          <svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg>
+          Genel görünüm
+        </a>
+        <a class="nav-item active" href="datasets.html">
+          <svg viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Zm0 2.3 5.2 2.6L12 10.5 6.8 7.9 12 5.3ZM6 9.5l5 2.5v6l-5-2.5v-6Zm7 8.5v-6l5-2.5v6l-5 2.5Z"/></svg>
+          Veri setleri
+        </a>
+        <a class="nav-item" href="index.html#method-section">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z"/></svg>
+          Metodoloji
+        </a>
+      </nav>
+      <div class="sidebar-data"><span>Veri güncellemesi</span><strong><i></i> Statik veri seti</strong></div>
+    </aside>
+
+    <main class="main-content datasets-main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">VERİ KATALOĞU</p>
+          <h1>Veri Setleri</h1>
+        </div>
+        <div class="top-actions">
+          <span class="status-pill"><i></i> 4 kaynak ailesi</span>
+        </div>
+      </header>
+
+      <section class="dataset-summary">
+        <div>
+          <span>TOPLAM KAYNAK</span>
+          <strong>4</strong>
+        </div>
+        <div>
+          <span>RESMÎ BİRİNCİL</span>
+          <strong>2</strong>
+        </div>
+        <div>
+          <span>TAHMİNİ ÇEVRİM</span>
+          <strong>Yıllık</strong>
+        </div>
+        <div>
+          <span>VERİ DURUMU</span>
+          <strong class="demo-status">Demo / Sentetik</strong>
+        </div>
+      </section>
+
+      <section class="dataset-toolbar">
+        <div>
+          <p>TÜM KAYNAKLAR</p>
+          <h2>İstanbul çevresel göstergeleri</h2>
+        </div>
+        <div class="source-filter" aria-label="Kaynak filtresi">
+          <button class="active" type="button" data-filter="all">Tümü</button>
+          <button type="button" data-filter="official">Resmî</button>
+          <button type="button" data-filter="support">Destekleyici</button>
+        </div>
+      </section>
+
+      <section class="dataset-grid" id="dataset-grid">
+        <article class="dataset-card" data-type="official">
+          <div class="dataset-card-head">
+            <span class="source-logo tuik-logo">TÜİK</span>
+            <div><p>RESMÎ · ÖNCELİK 1</p><h3>Nüfus ve Motorlu Taşıt İstatistikleri</h3></div>
+            <a href="https://data.tuik.gov.tr/" target="_blank" rel="noopener" aria-label="TÜİK açık veri portalı">
+              <svg viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z"/></svg>
+            </a>
+          </div>
+          <div class="dataset-meta">
+            <div><span>Kapsam</span><strong>İstanbul · ilçe düzeyi olası</strong></div>
+            <div><span>Dönem</span><strong>2015–2024 hedef aralık</strong></div>
+            <div><span>Frekans</span><strong>Yıllık / statik</strong></div>
+            <div><span>Düzey</span><strong>Nüfus &amp; araç sayısı</strong></div>
+          </div>
+          <div class="variable-list"><span>Nüfus</span><span>Motorlu taşıt sayısı</span><span>Nüfus yoğunluğu</span></div>
+          <div class="preprocess"><strong>Ön işleme:</strong> İlçe/il toplamlarını yıl bazında birleştir; araç türlerini kategori bazında toparla; bin/k ve milyon gibi birimleri standartlaştır.</div>
+        </article>
+
+        <article class="dataset-card" data-type="official">
+          <div class="dataset-card-head">
+            <span class="source-logo ibb-logo">İBB</span>
+            <div><p>RESMÎ · ÖNCELİK 1</p><h3>İstanbul Hava Kalitesi Ölçümleri</h3></div>
+            <a href="https://data.ibb.gov.tr/" target="_blank" rel="noopener" aria-label="İBB Açık Veri Portalı">
+              <svg viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z"/></svg>
+            </a>
+          </div>
+          <div class="dataset-meta">
+            <div><span>Kapsam</span><strong>İstanbul · istasyon / ilçe</strong></div>
+            <div><span>Dönem</span><strong>2015–2024 hedef aralık</strong></div>
+            <div><span>Frekans</span><strong>Saatlik–günlük, yıllık toplama</strong></div>
+            <div><span>Düzey</span><strong>İstasyon ve ilçe</strong></div>
+          </div>
+          <div class="variable-list"><span>PM2.5</span><span>PM10</span><span>NO₂</span><span>Sıcaklık</span></div>
+          <div class="preprocess"><strong>Ön işleme:</strong> Yerel saat ve birimleri normalize et; geçersiz değerleri temizle; istasyonları ilçe bağlamında yıllık ortalamayla birleştir.</div>
+        </article>
+
+        <article class="dataset-card" data-type="support">
+          <div class="dataset-card-head">
+            <span class="source-logo kaggle-logo">K</span>
+            <div><p>DESTEKLEYİCİ · TAMAMLAMA</p><h3>Kaggle Hava ve Trafik Veri Setleri</h3></div>
+            <a href="https://www.kaggle.com/datasets" target="_blank" rel="noopener" aria-label="Kaggle veri setleri">
+              <svg viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z"/></svg>
+            </a>
+          </div>
+          <div class="dataset-meta">
+            <div><span>Kapsam</span><strong>Türkiye / İstanbul kısıtlı</strong></div>
+            <div><span>Dönem</span><strong>Kaynağa göre değişir</strong></div>
+            <div><span>Frekans</span><strong>Saatlik–yıllık</strong></div>
+            <div><span>Düzey</span><strong>İl / istasyon / metrik</strong></div>
+          </div>
+          <div class="variable-list"><span>Trafik yoğunluğu</span><span>PM10</span><span>NO₂</span><span>Meteoroloji</span></div>
+          <div class="preprocess"><strong>Ön işleme:</strong> Lisans ve tarih aralığı kontrolü yap; coğrafi/alan eşleştirme sonrası yalnızca resmi veriyle doğrulanmayan boşlukları tamamla.</div>
+        </article>
+
+        <article class="dataset-card" data-type="support">
+          <div class="dataset-card-head">
+            <span class="source-logo hf-logo">HF</span>
+            <div><p>DESTEKLEYİCİ · TAMAMLAMA</p><h3>Hugging Face Veri Kataloğu</h3></div>
+            <a href="https://huggingface.co/datasets" target="_blank" rel="noopener" aria-label="Hugging Face veri setleri">
+              <svg viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z"/></svg>
+            </a>
+          </div>
+          <div class="dataset-meta">
+            <div><span>Kapsam</span><strong>İstanbul odaklı tamamlayıcı</strong></div>
+            <div><span>Dönem</span><strong>Veri kartına göre değişir</strong></div>
+            <div><span>Frekans</span><strong>Günlük–yıllık / hazır veri</strong></div>
+            <div><span>Düzey</span><strong>İlçe / istasyon / tablo</strong></div>
+          </div>
+          <div class="variable-list"><span>Hava kalitesi</span><span>Hava durumu</span><span>Trafik</span><span>Nüfus</span></div>
+          <div class="preprocess"><strong>Ön işleme:</strong> Veri kartı, lisans, sürüm ve bireysel veri riski kontrolü sonrası yıllık ISO yıl alanına dönüştür; doğrulanmamış veri olarak işaretle.</div>
+        </article>
+      </section>
+
+      <section class="merge-note">
+        <div class="merge-step"><span>01</span><div><strong>Toplama</strong><p>Kaynakları yıl, ilçe/istasyon ve değişken alanlarına göre standardize edin.</p></div></div>
+        <div class="merge-step"><span>02</span><div><strong>Birleştirme</strong><p>Günlük ve aylık verileri yıllık ortalama veya toplam yöntemine dönüştürün.</p></div></div>
+        <div class="merge-step"><span>03</span><div><strong>Kontrol</strong><p>Eksik ve uç değerleri kaynak bazında işaretleyin; eksik veriye sentetik değer atmayın.</p></div></div>
+        <div class="merge-step"><span>04</span><div><strong>Yayınlama</strong><p>Birincil resmi veri öncelikli; destekleyici kaynakları tamamlayıcı olarak kullanın.</p></div></div>
+      </section>
+    </main>
+  </div>
+  <script>
+    document.querySelectorAll(".source-filter button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".source-filter button").forEach(item => item.classList.toggle("active", item === button));
+        const filter = button.dataset.filter;
+        document.querySelectorAll(".dataset-card").forEach(card => {
+          card.classList.toggle("hidden", filter !== "all" && card.dataset.type !== filter);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
