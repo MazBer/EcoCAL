@@ -1,4 +1,5 @@
-# -*- coding: utf-8 -*-
+
+
 """
 IKLIM CEZASI RADARI - Veri cekme betigi (v2)
 ---------------------------------------------
