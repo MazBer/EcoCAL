@@ -1,0 +1,23 @@
+{
+  "source": "Kaggle - Marmara Air Quality Data 2024 - Istanbul Kandilli",
+  "dataset_url": "https://www.kaggle.com/datasets/pinuto/marmara-air-quality-data-2024-istanbul-kandilli",
+  "owner": "Pinar Topuz",
+  "license": "MIT",
+  "station": "Istanbul - Kandilli-MTHM",
+  "year": 2024,
+  "frequency": "daily",
+  "aggregation": "arithmetic_mean",
+  "pm10": 28.49,
+  "no2": 35.66,
+  "so2": 3.65,
+  "nox": 99.21,
+  "no": 34.26,
+  "coverage": {
+    "pm10": 330,
+    "no2": 330,
+    "so2": 303,
+    "nox": 326,
+    "no": 327
+  },
+  "status": "real-kaggle-source"
+}

@@ -1,0 +1,2 @@
+Bağcılar 2025-06-01: <urlopen error [Errno -3] Temporary failure in name resolution>
+Bağcılar 2025-07-01: <urlopen error [Errno -3] Temporary failure in name resolution>

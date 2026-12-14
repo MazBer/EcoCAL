@@ -5,10 +5,12 @@ const data = [
   { year: 2018, pm25: 31, pm10: 61, no2: 46, population: 15.067, vehicles: 3.51, traffic: 88, temperature: 16.2 },
   { year: 2019, pm25: 29, pm10: 58, no2: 44, population: 15.462, vehicles: 3.65, traffic: 91, temperature: 16.7 },
   { year: 2020, pm25: 24, pm10: 49, no2: 36, population: 15.462, vehicles: 3.69, traffic: 62, temperature: 16.5 },
-  { year: 2021, pm25: 27, pm10: 54, no2: 41, population: 15.840, vehicles: 3.82, traffic: 78, temperature: 16.1 },
-  { year: 2022, pm25: 30, pm10: 59, no2: 43, population: 15.907, vehicles: 3.99, traffic: 89, temperature: 16.8 },
-  { year: 2023, pm25: 26, pm10: 52, no2: 40, population: 15.655, vehicles: 4.11, traffic: 93, temperature: 17.4 },
-  { year: 2024, pm25: 23, pm10: 47, no2: 38, population: 15.701, vehicles: 4.23, traffic: 95, temperature: 17.1 }
+  { year: 2021, pm25: 27, pm10: 34.79, no2: 42.68, o3: 32.16, population: 15.840, vehicles: 3.82, traffic: 78, temperature: 16.1 },
+  { year: 2022, pm25: 30, pm10: 45.36, no2: 33.84, o3: 28.60, population: 15.907, vehicles: 3.99, traffic: 89, temperature: 16.8 },
+  { year: 2023, pm25: 26, pm10: 38.10, no2: 35.72, o3: 30.48, population: 15.655, vehicles: 4.11, traffic: 93, temperature: 17.4 },
+  { year: 2024, pm25: 23, pm10: 33.49, no2: 37.43, o3: 34.12, so2: 3.65, nox: 99.21, no: 34.26, population: 15.701, vehicles: 4.23, traffic: 95, temperature: 17.1 },
+  { year: 2025, pm25: null, pm10: 34.43, no2: 37.38, o3: 32.42, population: null, vehicles: null, traffic: null, temperature: null },
+  { year: 2026, pm25: null, pm10: 30.57, no2: 32.51, o3: 30.78, population: null, vehicles: null, traffic: null, temperature: null }
 ];
 
 const variables = {
@@ -18,12 +20,16 @@ const variables = {
   population: { label: "Nüfus", unit: "milyon", color: "#df9f45" },
   vehicles: { label: "Motorlu taşıt", unit: "milyon", color: "#7467b4" },
   traffic: { label: "Trafik yoğunluğu", unit: "indeks", color: "#168ba4" },
-  temperature: { label: "Sıcaklık", unit: "°C", color: "#dc6a54" }
+  temperature: { label: "Sıcaklık", unit: "°C", color: "#dc6a54" },
+  so2: { label: "SO₂", unit: "µg/m³", color: "#d5a72a" },
+  nox: { label: "NOX", unit: "µg/m³", color: "#9b5f89" },
+  no: { label: "NO", unit: "µg/m³", color: "#5f8f75" },
+  o3: { label: "O₃", unit: "µg/m³", color: "#35a6a0" }
 };
 
 let viewMode = "dual";
 let startYear = 2015;
-let endYear = 2024;
+let endYear = 2026;
 let selectedVariables = new Set(["population", "vehicles"]);
 let hiddenSeries = new Set();
 
@@ -46,6 +52,7 @@ function getFilteredData() {
 }
 
 function formatValue(key, value) {
+  if (!Number.isFinite(value)) return "Veri yok";
   if (key === "population") return value.toLocaleString("tr-TR", { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + " milyon";
   if (key === "vehicles") return value.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " milyon";
   if (key === "temperature") return value.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " °C";
@@ -53,12 +60,15 @@ function formatValue(key, value) {
 }
 
 function normalize(value, values) {
-  const min = Math.min(...values);
-  const max = Math.max(...values);
+  const valid = values.filter(Number.isFinite);
+  if (!Number.isFinite(value) || !valid.length) return null;
+  const min = Math.min(...valid);
+  const max = Math.max(...valid);
   return max === min ? 50 : ((value - min) / (max - min)) * 100;
 }
 
 function niceMax(value) {
+  if (!Number.isFinite(value)) return 100;
   if (value <= 10) return 10;
   if (value <= 50) return 50;
   if (value <= 100) return 100;
@@ -67,13 +77,24 @@ function niceMax(value) {
 
 function linePath(points) {
   if (!points.length) return "";
-  return points.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+  let path = "";
+  let open = false;
+  points.forEach(point => {
+    if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) {
+      open = false;
+      return;
+    }
+    path += `${open ? "L" : "M"}${point.x.toFixed(1)},${point.y.toFixed(1)} `;
+    open = true;
+  });
+  return path.trim();
 }
 
 function changeSummary(rows, key) {
-  if (rows.length < 2) return { delta: 0, direction: "sabit", from: null, to: null };
-  const first = rows[0][key];
-  const last = rows[rows.length - 1][key];
+  const validRows = rows.filter(row => Number.isFinite(row[key]));
+  if (validRows.length < 2) return { delta: 0, direction: "sabit", from: null, to: null };
+  const first = validRows[0][key];
+  const last = validRows[validRows.length - 1][key];
   const delta = ((last - first) / first) * 100;
   return {
     delta,
@@ -84,9 +105,10 @@ function changeSummary(rows, key) {
 }
 
 function pearson(rows, keyA, keyB) {
-  if (rows.length < 2) return 0;
-  const a = rows.map(row => row[keyA]);
-  const b = rows.map(row => row[keyB]);
+  const validRows = rows.filter(row => Number.isFinite(row[keyA]) && Number.isFinite(row[keyB]));
+  if (validRows.length < 2) return 0;
+  const a = validRows.map(row => row[keyA]);
+  const b = validRows.map(row => row[keyB]);
   const meanA = a.reduce((sum, value) => sum + value, 0) / a.length;
   const meanB = b.reduce((sum, value) => sum + value, 0) / b.length;
   let numerator = 0;
@@ -104,23 +126,27 @@ function pearson(rows, keyA, keyB) {
 }
 
 function findLargestJump(rows, key) {
-  if (rows.length < 2) return null;
-  let best = { index: 1, delta: -Infinity };
-  rows.forEach((row, index) => {
+  const validRows = rows.filter(row => Number.isFinite(row[key]));
+  if (validRows.length < 2) return null;
+  let best = { previousYear: validRows[0].year, year: validRows[1].year, delta: -Infinity };
+  validRows.forEach((row, index) => {
     if (index === 0) return;
-    const delta = ((row[key] - rows[index - 1][key]) / rows[index - 1][key]) * 100;
-    if (Math.abs(delta) > Math.abs(best.delta)) best = { index, delta };
+    const delta = ((row[key] - validRows[index - 1][key]) / validRows[index - 1][key]) * 100;
+    if (Math.abs(delta) > Math.abs(best.delta)) {
+      best = { previousYear: validRows[index - 1].year, year: row.year, delta };
+    }
   });
   return best;
 }
 
 function linearForecast(rows, key, targetYear) {
-  if (rows.length < 2) return rows[0]?.[key] ?? null;
-  const meanX = rows.reduce((sum, row) => sum + row.year, 0) / rows.length;
-  const meanY = rows.reduce((sum, row) => sum + row[key], 0) / rows.length;
+  const validRows = rows.filter(row => Number.isFinite(row[key]));
+  if (validRows.length < 2) return validRows[0]?.[key] ?? null;
+  const meanX = validRows.reduce((sum, row) => sum + row.year, 0) / validRows.length;
+  const meanY = validRows.reduce((sum, row) => sum + row[key], 0) / validRows.length;
   let numerator = 0;
   let denominator = 0;
-  rows.forEach(row => {
+  validRows.forEach(row => {
     numerator += (row.year - meanX) * (row[key] - meanY);
     denominator += (row.year - meanX) * (row.year - meanX);
   });
@@ -174,13 +200,16 @@ function renderForecastChart(rows) {
 
   activeKeys.forEach(key => {
     const allHistorical = data.filter(row => row.year >= startYear && row.year <= 2024);
-    const historicalValues = allHistorical.map(row => row[key]);
+    const historicalValues = allHistorical.map(row => row[key]).filter(Number.isFinite);
+    if (!historicalValues.length) return;
     const min = Math.min(...historicalValues);
     const max = Math.max(...historicalValues);
     const normalize = value => max === min ? 50 : ((value - min) / (max - min)) * 100;
     const predictedPoints = [];
-    const lastRow = rows[rows.length - 1];
-    if (lastRow) predictedPoints.push({ year: lastRow.year, value: lastRow[key] });
+    const bridgeRow = data.find(row => row.year === 2024);
+    if (bridgeRow && Number.isFinite(bridgeRow[key])) {
+      predictedPoints.push({ year: 2024, value: bridgeRow[key] });
+    }
     for (let year = 2035; year <= 2074; year += 5) predictedPoints.push({
       year,
       value: boundedForecast(key, linearForecast(rows, key, year))
@@ -250,7 +279,7 @@ function renderVariableDetails(rows) {
       ? `${variables[strongest.key].label} ile r = ${strongest.value.toFixed(2)} (${Math.abs(strongest.value) >= 0.7 ? "güçlü" : Math.abs(strongest.value) >= 0.4 ? "orta" : "zayıf"} ${strongest.value >= 0 ? "pozitif" : "negatif"})`
       : "Henüz karşılaştırılabilir başka değişken yok";
     const jumpText = jump
-      ? `${rows[jump.index - 1].year}–${rows[jump.index].year}: ${jump.delta >= 0 ? "+" : ""}${jump.delta.toFixed(1)}%`
+      ? `${jump.previousYear}–${jump.year}: ${jump.delta >= 0 ? "+" : ""}${jump.delta.toFixed(1)}%`
       : "Tek yıllık veya değişim yok";
     const first = rows[0]?.[key];
     const last = rows[rows.length - 1]?.[key];
@@ -313,8 +342,8 @@ function renderAssessment(rows) {
   const jump = findLargestJump(rows, metric);
   let jumpText = "<strong>Belirgin sıçrama yok.</strong>";
   if (jump) {
-    const year = rows[jump.index].year;
-    const previous = rows[jump.index - 1].year;
+    const year = jump.year;
+    const previous = jump.previousYear;
     jumpText = `<strong>${previous}–${year} dönemi öne çıkıyor.</strong> ${metricName}, önceki yıla göre yaklaşık ${Math.abs(jump.delta).toLocaleString("tr-TR", { maximumFractionDigits: 1 })}% ${jump.delta >= 0 ? "arttı" : "azaldı"}.`;
   }
 
@@ -352,10 +381,10 @@ function render() {
   const plotW = width - margin.left - margin.right;
   const plotH = height - margin.top - margin.bottom;
 
-  const metricValues = rows.map(d => d[metric]);
-  const leftMax = niceMax(Math.max(...metricValues));
+  const metricValues = rows.map(d => d[metric]).filter(Number.isFinite);
+  const leftMax = metricValues.length ? niceMax(Math.max(...metricValues)) : 100;
   const rightKeys = [...selectedVariables].filter(key => key !== metric);
-  const rightValues = rows.flatMap(row => rightKeys.map(key => row[key]));
+  const rightValues = rows.flatMap(row => rightKeys.map(key => row[key])).filter(Number.isFinite);
   const rightMax = viewMode === "dual" && rightValues.length ? niceMax(Math.max(...rightValues)) : 100;
 
   let html = "";
@@ -377,9 +406,15 @@ function render() {
     html += `<text x="${width - margin.right + 10}" y="${margin.top + 4}" fill="#929d96" font-size="9">100%</text>`;
   }
 
-  const xFor = (index) => rows.length === 1 ? margin.left + plotW / 2 : margin.left + (index / (rows.length - 1)) * plotW;
+  const minYear = rows[0]?.year ?? 2015;
+  const maxYear = rows[rows.length - 1]?.year ?? minYear;
+  const xFor = (yearOrIndex) => {
+    const year = typeof yearOrIndex === "number" && yearOrIndex >= 1900 ? yearOrIndex : rows[yearOrIndex]?.year;
+    if (minYear === maxYear) return margin.left + plotW / 2;
+    return margin.left + ((year - minYear) / (maxYear - minYear)) * plotW;
+  };
   rows.forEach((d, i) => {
-    const x = xFor(i);
+    const x = xFor(d.year);
     html += `<text x="${x}" y="${height - 13}" text-anchor="middle" fill="#929d96" font-size="10">${d.year}</text>`;
   });
 
@@ -388,19 +423,21 @@ function render() {
 
   visible.forEach(key => {
     const isMetric = key === metric;
-    const values = rows.map(d => d[key]);
+    const values = rows.map(d => d[key]).filter(Number.isFinite);
     const points = rows.map((d, i) => {
+      if (!Number.isFinite(d[key])) return null;
       let yValue;
       if (viewMode === "normalized") yValue = normalize(d[key], values);
       else if (isMetric) yValue = d[key] / leftMax * 100;
       else yValue = d[key] / rightMax * 100;
-      return { x: xFor(i), y: margin.top + plotH - yValue / 100 * plotH };
+      return { x: xFor(d.year), y: margin.top + plotH - yValue / 100 * plotH };
     });
     const color = isMetric ? variables[metric].color : variables[key].color;
     html += `<path d="${linePath(points)}" fill="none" stroke="${color}" stroke-width="${isMetric ? 3 : 2}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    points.forEach((p, i) => {
+    points.filter(Boolean).forEach((p) => {
       html += `<circle cx="${p.x}" cy="${p.y}" r="${isMetric ? 4 : 3.5}" fill="#fbfcf9" stroke="${color}" stroke-width="2"/>`;
-      html += `<circle class="hit-point" data-index="${i}" cx="${p.x}" cy="${p.y}" r="11" fill="transparent" style="cursor:crosshair"/>`;
+      const rowIndex = rows.findIndex(row => xFor(row.year) === p.x);
+      html += `<circle class="hit-point" data-index="${rowIndex}" cx="${p.x}" cy="${p.y}" r="11" fill="transparent" style="cursor:crosshair"/>`;
     });
   });
 
@@ -467,7 +504,7 @@ document.getElementById("view-mode").addEventListener("click", event => {
 });
 
 metricSelect.addEventListener("change", () => {
-  const names = { pm25: "PM2.5", pm10: "PM10", no2: "NO₂" };
+  const names = { pm25: "PM2.5", pm10: "PM10", no2: "NO₂", so2: "SO₂", nox: "NOX", no: "NO", o3: "O₃" };
   document.getElementById("chart-title").textContent = `Yıllara göre ${names[metricSelect.value]} ve ilişkili değişkenler`;
   render();
 });
@@ -487,7 +524,7 @@ endSelect.addEventListener("change", () => {
 
 function updateRange() {
   document.getElementById("chart-subtitle").textContent = `${startYear}–${endYear} · İstanbul`;
-  const span = 2024 - 2015;
+  const span = 2026 - 2015;
   const left = (startYear - 2015) / span * 100;
   const right = (endYear - 2015) / span * 100;
   document.getElementById("range-fill").style.width = `${right - left}%`;
@@ -507,4 +544,51 @@ document.getElementById("refresh-button").addEventListener("click", event => {
 populateYearSelects();
 updateRange();
 render();
-window.addEventListener("resize", () => render());
+window.addEventListener("resize", () => {
+  render();
+  const rows = getFilteredData();
+  if (typeof renderForecastChart === "function") renderForecastChart(rows);
+});
+
+fetch("data/kandilli/annual_2024.json")
+  .then(response => {
+    if (!response.ok) throw new Error("Kandilli 2024 verisi yüklenemedi");
+    return response.json();
+  })
+  .then(kandilli => {
+    const row2024 = data.find(row => row.year === 2024);
+    if (!row2024) return;
+    row2024.so2 = kandilli.so2;
+    row2024.nox = kandilli.nox;
+    row2024.no = kandilli.no;
+    render();
+  })
+  .catch(error => console.error(error.message));
+
+fetch("ibb_hava/annual_2021_2026.json")
+  .then(response => {
+    if (!response.ok) throw new Error("İBB yıllık verisi yüklenemedi");
+    return response.json();
+  })
+  .then(ibb => {
+    ibb.annual.forEach(annual => {
+      let row = data.find(item => item.year === annual.year);
+      if (!row) {
+        row = { year: annual.year, pm25: null, population: null, vehicles: null, traffic: null, temperature: null };
+        data.push(row);
+        data.sort((a, b) => a.year - b.year);
+      }
+      row.pm10 = annual.pm10;
+      row.no2 = annual.no2;
+      row.o3 = annual.o3;
+      row.ibbStatus = annual.status;
+    });
+    populateYearSelects();
+    startYear = 2015;
+    endYear = 2026;
+    startSelect.value = "2015";
+    endSelect.value = "2026";
+    updateRange();
+    render();
+  })
+  .catch(error => console.error(error.message));

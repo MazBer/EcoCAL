@@ -1,6 +1,6 @@
 {
   "dataset": "EcoCAL Istanbul annual environmental indicators",
-  "status": "demo-synthetic",
+  "status": "mixed-demo-and-kaggle",
   "grain": "year",
   "region": "Istanbul",
   "fields": {
@@ -8,6 +8,10 @@
     "pm25": "number µg/m³",
     "pm10": "number µg/m³",
     "no2": "number µg/m³",
+    "o3": "number µg/m³",
+    "so2": "number µg/m³",
+    "nox": "number µg/m³",
+    "no": "number µg/m³",
     "population": "number million",
     "vehicles": "number million",
     "traffic": "number 0-100 index",
