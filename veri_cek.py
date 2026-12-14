@@ -297,9 +297,20 @@ def harita_verisi():
 
     sonuc = hucre_df.merge(tehlike, on="hucre_id", how="left")
     # TUIK 2025 verileri: bu sutunlari elle doldurun (kaynak: TUIK ADNKS 2025)
-    sonuc["nufus_2025"] = pd.NA
-    sonuc["oran_0_14"] = pd.NA
-    sonuc["oran_65_ustu"] = pd.NA
+    nufus = pd.array([
+        1003905,
+        536797,
+        351786,
+        344883,
+        475630])
+    sonuc["nufus_2025"] = nufus
+    kirilgannufusorani = pd.array([
+        29.7,
+        27.8,
+        26.0,
+        28.5,
+        27.4])
+    sonuc["oran_kirilgan"] = kirilgannufusorani
     sonuc.to_csv(f"{KLASOR}/harita_tehlike.csv", index=False)
     print("\nOrtalama yillik bilesik riskli gun (ilk 10):")
     print(sonuc.sort_values("ort_bilesik_gun", ascending=False)
