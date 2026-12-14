@@ -222,8 +222,8 @@ function renderSummary(records) {
 
 async function loadMapData() {
   const [boundaryResponse, measurementResponse] = await Promise.all([
-    fetch("data/geography/istanbul-districts.geojson"),
-    fetch("ibb_hava/district_annual.json")
+    fetch("../data/geography/istanbul-districts.geojson"),
+    fetch("../ibb_hava/district_annual.json")
   ]);
   if (!boundaryResponse.ok || !measurementResponse.ok) {
     throw new Error("Harita verileri yüklenemedi. Yerel web sunucusuyla yeniden deneyin.");

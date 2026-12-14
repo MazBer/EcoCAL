@@ -18,23 +18,25 @@ Kaynaklar (Veri Kaynaklari Listesi):
   - DSO Kuresel Hava Kalitesi Kilavuzu (2021) esik degerleri
 
 Ciktilar (veri/ klasoru):
-  model_saatlik.csv, model_gunluk.csv, yillik_kontrol.csv        (python veri_cek.py model)
-  harita_hucreleri.csv, harita_gunluk_yazlar.csv, harita_tehlike.csv  (python veri_cek.py harita)
+  model_saatlik.csv, model_gunluk.csv, yillik_kontrol.csv        (python scripts/veri_cek.py model)
+  harita_hucreleri.csv, harita_gunluk_yazlar.csv, harita_tehlike.csv  (python scripts/veri_cek.py harita)
 
 Kurulum : pip install requests pandas
-Calistir: python veri_cek.py          (ikisi birden)
-          python veri_cek.py model    (sadece model verisi - ONCE BUNU)
-          python veri_cek.py harita   (sadece risk haritasi verisi)
+Calistir: python scripts/veri_cek.py          (ikisi birden)
+          python scripts/veri_cek.py model    (sadece model verisi - ONCE BUNU)
+          python scripts/veri_cek.py harita   (sadece risk haritasi verisi)
 """
 import os
 import sys
 import time
+from pathlib import Path
 
 import pandas as pd
 import requests
 
 # ---------------------------------------------------------------- AYARLAR
-KLASOR = "veri"
+ROOT = Path(__file__).resolve().parents[1]
+KLASOR = str(ROOT / "veri")
 os.makedirs(KLASOR, exist_ok=True)
 
 MODEL_ILK_YIL, MODEL_SON_TARIH = 2013, "2026-12-08"   # arsivde birkac gun gecikme var
