@@ -30,6 +30,9 @@ from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, precision_score, r2_score, recall_score
 
+# Dosyalar her zaman bu kodun bulundugu klasore yazilir / oradan okunur
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
 # ---------------------------------------------------------------- AYARLAR
 VERI = "veri/model_gunluk.csv"
 CIKTI = "sonuclar"

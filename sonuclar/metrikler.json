@@ -1,0 +1,23 @@
+{
+  "ilceler": [
+    "Başakşehir",
+    "Esenyurt",
+    "Fatih",
+    "Kartal",
+    "Sarıyer"
+  ],
+  "dislanan_ilceler": [],
+  "dogrulama": "blok-yil (test yillari tamamen disarida)",
+  "test_yillari": [
+    2015,
+    2019,
+    2024
+  ],
+  "gb_R2": 0.828,
+  "gb_MAE": 7.03,
+  "dogrusal_R2": 0.672,
+  "dogrusal_MAE": 10.02,
+  "bilesik_risk_test_gun_sayisi": 156,
+  "bilesik_risk_kesinlik": 0.701,
+  "bilesik_risk_duyarlilik": 0.737
+}
