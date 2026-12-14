@@ -59,11 +59,11 @@ SICAKLIKLAR = ["t_max", "t_ort", "t_min"]
 #               100'den kucuk yazilan deger yuzde olarak kabul edilir.
 # Bilmediginiz ilceyi None birakin; model egitimi bu tablodan ETKILENMEZ.
 TUIK = {
-    "Esenyurt":   {"nufus": None, "kirilgan": None},
-    "Başakşehir": {"nufus": None, "kirilgan": None},
-    "Fatih":      {"nufus": None, "kirilgan": None},
-    "Sarıyer":    {"nufus": None, "kirilgan": None},
-    "Kartal":     {"nufus": None, "kirilgan": None},
+    "Esenyurt":   {"nufus": 1003905, "kirilgan": 29.7},
+    "Başakşehir": {"nufus": 536797,  "kirilgan": 27.8},
+    "Fatih":      {"nufus": 351786,  "kirilgan": 26.0},
+    "Sarıyer":    {"nufus": 344883,  "kirilgan": 28.5},
+    "Kartal":     {"nufus": 475630,  "kirilgan": 27.4},
 }
 
 # ---------------------------------------------------------------- VERI
