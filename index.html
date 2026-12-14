@@ -129,6 +129,42 @@
             <strong>Yorum sınırı:</strong> Korelasyon neden-sonuç göstermez. Meteoroloji, enerji üretimi, ulaşım politikaları ve istasyon temsili gibi bilinmeyen ortak etmenler ilişkileri etkileyebilir.
           </div>
         </div>
+
+        <div class="variable-assessment" id="variable-assessment">
+          <div class="variable-assessment-heading">
+            <div>
+              <p>DEĞİŞKEN DETAYLARI</p>
+              <h3>Seçili serilerin özel değerlendirmesi</h3>
+            </div>
+            <span>Seçime göre güncellenir</span>
+          </div>
+          <div class="variable-detail-grid" id="variable-detail-grid"></div>
+        </div>
+
+        <div class="forecast" id="forecast" aria-live="polite">
+          <div class="forecast-heading">
+            <div>
+              <p>50 YILLIK SENARYO TAHMİNİ</p>
+              <h3>2074’e uzanan doğrusal eğilim projeksiyonu</h3>
+            </div>
+            <span class="forecast-badge">Riskli · kesin değildir</span>
+          </div>
+          <div class="forecast-disclaimer">
+            Tahminler, yalnızca mevcut demo/sentetik 2015–2024 serisinin doğrusal eğiliminden üretilir. Politika değişiklikleri, kırılma noktaları, iklim, enerji geçişi veya istasyon kapsamı hesaba katılmaz.
+          </div>
+          <div class="forecast-chart-header">
+            <div>
+              <strong>Geçmiş ve gelecek eğilim grafiği</strong>
+              <span>Normalize görünüm · 0–100 aralığı</span>
+            </div>
+            <div class="forecast-legend" id="forecast-legend"></div>
+          </div>
+          <div class="forecast-chart-wrap" id="forecast-chart-wrap">
+            <svg id="forecast-chart" role="img" aria-label="2015–2074 gelecek tahmin grafiği"></svg>
+            <div class="tooltip forecast-tooltip" id="forecast-tooltip" role="tooltip"></div>
+          </div>
+          <div class="forecast-grid" id="forecast-grid"></div>
+        </div>
       </section>
 
       <section class="insights-grid" id="data-section">

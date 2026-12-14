@@ -114,6 +114,191 @@ function findLargestJump(rows, key) {
   return best;
 }
 
+function linearForecast(rows, key, targetYear) {
+  if (rows.length < 2) return rows[0]?.[key] ?? null;
+  const meanX = rows.reduce((sum, row) => sum + row.year, 0) / rows.length;
+  const meanY = rows.reduce((sum, row) => sum + row[key], 0) / rows.length;
+  let numerator = 0;
+  let denominator = 0;
+  rows.forEach(row => {
+    numerator += (row.year - meanX) * (row[key] - meanY);
+    denominator += (row.year - meanX) * (row.year - meanX);
+  });
+  const slope = denominator ? numerator / denominator : 0;
+  const intercept = meanY - slope * meanX;
+  return intercept + slope * targetYear;
+}
+
+function forecastStatus(key, current, predicted) {
+  if (predicted == null || current == null) return "Tahmin üretilemedi";
+  const delta = ((predicted - current) / Math.abs(current)) * 100;
+  if (Math.abs(delta) < 3) return "Kısa sapmalı · dengeli";
+  return `${Math.abs(delta).toLocaleString("tr-TR", { maximumFractionDigits: 1 })}% ${delta >= 0 ? "artış riski" : "düşüş riski"}`;
+}
+
+function boundedForecast(key, value) {
+  if (value == null) return null;
+  if (key === "traffic") return Math.max(0, Math.min(100, value));
+  return ["pm25", "pm10", "no2", "population", "vehicles"].includes(key) ? Math.max(0, value) : value;
+}
+
+function renderForecastChart(rows) {
+  const metric = metricSelect.value;
+  const activeKeys = [metric, ...selectedVariables].filter((key, index, keys) => keys.indexOf(key) === index);
+  const wrap = document.getElementById("forecast-chart-wrap");
+  const svg = document.getElementById("forecast-chart");
+  const width = wrap.clientWidth;
+  const height = wrap.clientHeight;
+  const margin = { top: 18, right: 16, bottom: 34, left: 38 };
+  const plotW = width - margin.left - margin.right;
+  const plotH = height - margin.top - margin.bottom;
+  const startYear = rows[0]?.year ?? 2015;
+  const endYear = 2074;
+  const xFor = year => margin.left + ((year - startYear) / (endYear - startYear)) * plotW;
+
+  let html = "";
+  for (let i = 0; i <= 5; i++) {
+    const y = margin.top + plotH - (i / 5) * plotH;
+    html += `<line x1="${margin.left}" y1="${y}" x2="${width - margin.right}" y2="${y}" stroke="#edf0ec" stroke-width="1"/>`;
+    html += `<text x="${margin.left - 8}" y="${y + 4}" text-anchor="end" fill="#929d96" font-size="9">${i * 20}</text>`;
+  }
+  [2024, 2035, 2055, 2074].forEach(year => {
+    if (year < startYear) return;
+    const x = xFor(year);
+    html += `<text x="${x}" y="${height - 12}" text-anchor="middle" fill="#929d96" font-size="9">${year}</text>`;
+  });
+  const separatorX = xFor(2024);
+  html += `<line x1="${separatorX}" y1="${margin.top}" x2="${separatorX}" y2="${margin.top + plotH}" stroke="#d6ded6" stroke-width="1" stroke-dasharray="4 4"/>`;
+  html += `<rect x="${separatorX}" y="${margin.top}" width="${width - margin.right - separatorX}" height="${plotH}" fill="#f7faf7" opacity=".7"/>`;
+  html += `<text x="${width - margin.right - 4}" y="${margin.top + 10}" text-anchor="end" fill="#91a097" font-size="8" font-weight="700">TAHMİN</text>`;
+
+  activeKeys.forEach(key => {
+    const allHistorical = data.filter(row => row.year >= startYear && row.year <= 2024);
+    const historicalValues = allHistorical.map(row => row[key]);
+    const min = Math.min(...historicalValues);
+    const max = Math.max(...historicalValues);
+    const normalize = value => max === min ? 50 : ((value - min) / (max - min)) * 100;
+    const predictedPoints = [];
+    const lastRow = rows[rows.length - 1];
+    if (lastRow) predictedPoints.push({ year: lastRow.year, value: lastRow[key] });
+    for (let year = 2035; year <= 2074; year += 5) predictedPoints.push({
+      year,
+      value: boundedForecast(key, linearForecast(rows, key, year))
+    });
+
+    const forecastValues = predictedPoints.map(point => point.value).filter(value => value != null);
+    const combinedMin = Math.min(min, ...forecastValues);
+    const combinedMax = Math.max(max, ...forecastValues);
+    const normalizeCombined = value => combinedMax === combinedMin ? 50 : ((value - combinedMin) / (combinedMax - combinedMin)) * 100;
+    const historicalPoints = allHistorical.map(row => ({
+      x: xFor(row.year),
+      y: margin.top + plotH - normalizeCombined(row[key]) / 100 * plotH
+    }));
+    const futurePoints = predictedPoints.map(point => ({
+      x: xFor(point.year),
+      y: margin.top + plotH - normalizeCombined(point.value) / 100 * plotH
+    }));
+
+    const color = variables[key].color;
+    html += `<path d="${linePath(historicalPoints)}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    html += `<path d="${linePath(futurePoints)}" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
+    historicalPoints.forEach(point => {
+      html += `<circle cx="${point.x}" cy="${point.y}" r="2.8" fill="#fbfcf9" stroke="${color}" stroke-width="1.5"/>`;
+    });
+    futurePoints.forEach((point, index) => {
+      html += `<circle cx="${point.x}" cy="${point.y}" r="3" fill="#fbfcf9" stroke="${color}" stroke-width="1.5"/>`;
+      html += `<circle class="forecast-hit-point" data-key="${key}" data-year="${predictedPoints[index].year}" cx="${point.x}" cy="${point.y}" r="9" fill="transparent"/>`;
+    });
+  });
+
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  svg.innerHTML = html;
+  document.getElementById("forecast-legend").innerHTML = activeKeys.map(key =>
+    `<span class="forecast-legend-item"><i style="background:${variables[key].color}"></i>${variables[key].label}</span>`
+  ).join("");
+
+  const tooltip = document.getElementById("forecast-tooltip");
+  document.querySelectorAll(".forecast-hit-point").forEach(point => {
+    point.addEventListener("mouseenter", event => {
+      const key = point.dataset.key;
+      const year = Number(point.dataset.year);
+      const value = boundedForecast(key, linearForecast(rows, key, year));
+      tooltip.innerHTML = `<strong>${year}</strong><div class="tooltip-row"><span>${variables[key].label}</span><b>${formatValue(key, value)}</b></div>`;
+      tooltip.style.display = "block";
+      const rect = wrap.getBoundingClientRect();
+      tooltip.style.left = `${Math.min(event.clientX - rect.left + 10, rect.width - tooltip.offsetWidth - 4)}px`;
+      tooltip.style.top = `${Math.max(event.clientY - rect.top - 46, 4)}px`;
+    });
+    point.addEventListener("mouseleave", () => tooltip.style.display = "none");
+  });
+}
+
+function renderVariableDetails(rows) {
+  const metric = metricSelect.value;
+  const activeKeys = [metric, ...selectedVariables].filter((key, index, keys) => keys.indexOf(key) === index);
+  const grid = document.getElementById("variable-detail-grid");
+
+  grid.innerHTML = activeKeys.map(key => {
+    const trend = changeSummary(rows, key);
+    const jump = findLargestJump(rows, key);
+    const correlations = activeKeys
+      .filter(otherKey => otherKey !== key)
+      .map(otherKey => ({ key: otherKey, value: pearson(rows, key, otherKey) }))
+      .sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
+    const strongest = correlations[0];
+    const correlationText = strongest
+      ? `${variables[strongest.key].label} ile r = ${strongest.value.toFixed(2)} (${Math.abs(strongest.value) >= 0.7 ? "güçlü" : Math.abs(strongest.value) >= 0.4 ? "orta" : "zayıf"} ${strongest.value >= 0 ? "pozitif" : "negatif"})`
+      : "Henüz karşılaştırılabilir başka değişken yok";
+    const jumpText = jump
+      ? `${rows[jump.index - 1].year}–${rows[jump.index].year}: ${jump.delta >= 0 ? "+" : ""}${jump.delta.toFixed(1)}%`
+      : "Tek yıllık veya değişim yok";
+    const first = rows[0]?.[key];
+    const last = rows[rows.length - 1]?.[key];
+    const detail = key === metric
+      ? `Hava kirliliği ana metriği olarak seçildi. ${trend.direction === "sabit" ? "Seçili dönem genelinde dengeli seyir" : `Seçili dönemde ${trend.direction}`}.`
+      : `${variables[key].label}, seçili dönemde ${trend.direction} eğilimde görünüyor.`;
+
+    return `
+      <article class="variable-detail" style="--series-color:${variables[key].color}">
+        <div class="variable-detail-top">
+          <strong>${variables[key].label}</strong>
+          <span>${rows.length ? formatValue(key, last) : "Veri yok"}</span>
+        </div>
+        <p><strong>${detail}</strong><br>
+        Dönem değişimi: ${rows.length > 1 ? formatValue(key, first) : "—"} → ${rows.length ? formatValue(key, last) : "—"} ·
+        Belirgin hareket: ${jumpText}<br>
+        Korelasyon: ${correlationText}. Korelasyon, neden-sonuç değildir.</p>
+      </article>`;
+  }).join("");
+}
+
+function renderForecast(rows) {
+  const metric = metricSelect.value;
+  const activeKeys = [metric, ...selectedVariables].filter((key, index, keys) => keys.indexOf(key) === index);
+  const grid = document.getElementById("forecast-grid");
+  const targetYears = [2035, 2055, 2074];
+  const lastYear = rows[rows.length - 1]?.year;
+  const currentYear = lastYear ?? 2024;
+
+  grid.innerHTML = activeKeys.map(key => {
+    const current = rows[rows.length - 1]?.[key];
+    const trend = linearForecast(rows, key, 2074);
+    const status = forecastStatus(key, current, trend);
+    const yearsHtml = targetYears.map(year => {
+      const predicted = linearForecast(rows, key, year);
+      const bounded = key === "traffic" && predicted != null ? Math.max(0, Math.min(100, predicted)) : predicted;
+      return `<div><span>${year}</span><b>${bounded == null ? "—" : formatValue(key, bounded)}</b></div>`;
+    }).join("");
+
+    return `
+      <article class="forecast-card" style="--series-color:${variables[key].color}">
+        <div class="forecast-card-header"><i></i><strong>${variables[key].label}</strong></div>
+        <div class="forecast-years">${yearsHtml}</div>
+        <p><strong>${status}</strong> · ${currentYear} sonrası doğrusal trendin çıktısıdır.</p>
+      </article>`;
+  }).join("");
+}
+
 function renderAssessment(rows) {
   const metric = metricSelect.value;
   const metricName = variables[metric].label;
@@ -150,6 +335,9 @@ function renderAssessment(rows) {
   document.getElementById("jump-summary").innerHTML = jumpText;
   document.getElementById("correlation-summary").innerHTML = correlationText;
   document.getElementById("confidence-badge").textContent = rows.length >= 6 ? "Yıllık örnek" : "Sınırlı dönem";
+  renderVariableDetails(rows);
+  renderForecast(rows);
+  renderForecastChart(rows);
 }
 
 function render() {
