@@ -176,6 +176,62 @@
           </div>
           <div class="forecast-grid" id="forecast-grid"></div>
         </div>
+
+        <section class="climate-penalty" id="climate-penalty" aria-labelledby="climate-title">
+          <div class="climate-heading">
+            <div>
+              <p>YAZ SICAKLIK SENARYOSU</p>
+              <h3 id="climate-title">Isınan İstanbul bize ne kadar ceza kesecek?</h3>
+            </div>
+            <span class="climate-status" id="climate-status" role="status">Model çıktısı yükleniyor</span>
+          </div>
+          <p class="climate-intro">2013–2025 yaz verilerinden öğrenilen ilişkiyle tüm yaz günlerinin günlük maksimum sıcaklığını +1°C, +2°C veya +3°C kaydırır. Bu, sıcaklık dışındaki etkenleri sabit tutan bir senaryodur; kesin gelecek tahmini değildir.</p>
+          <div class="climate-summary-grid" id="climate-summary-grid">
+            <article class="climate-summary-card">
+              <span>1°C başına ozon katsayısı (k)</span>
+              <strong id="climate-k">Yükleniyor…</strong>
+              <small id="climate-k-interval"></small>
+            </article>
+            <article class="climate-summary-card">
+              <span>Model baz çizgisi · eşik aşım günü / yaz</span>
+              <strong id="climate-baseline">Yükleniyor…</strong>
+              <small id="climate-baseline-interval"></small>
+            </article>
+            <article class="climate-summary-card">
+              <span>Yıl dışı doğrulama · O₃ RMSE</span>
+              <strong id="climate-rmse">Yükleniyor…</strong>
+              <small>Her seferinde bir yaz yılı dışarıda bırakıldı</small>
+            </article>
+          </div>
+          <div class="climate-scenarios">
+            <fieldset>
+              <legend>Grafikte gösterilecek ısınma senaryoları</legend>
+              <div id="climate-scenario-controls">
+                <label><input type="checkbox" value="1" checked><span>+1°C</span></label>
+                <label><input type="checkbox" value="2" checked><span>+2°C</span></label>
+                <label><input type="checkbox" value="3" checked><span>+3°C</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="climate-chart-title">
+            <div>
+              <strong>Ek WHO eşik aşım günü / yaz</strong>
+              <span>Ortalama model ilçesi · gölgeli aralık bootstrap %95</span>
+            </div>
+            <span>Gün / yaz</span>
+          </div>
+          <div class="climate-chart-wrap">
+            <svg id="climate-chart" role="img" aria-label="Isınma senaryolarına göre ozon eşiği aşım günü ve belirsizlik aralığı"></svg>
+          </div>
+          <div class="climate-scenario-cards" id="climate-scenario-cards"></div>
+          <p class="climate-commentary" id="climate-commentary" aria-live="polite"></p>
+          <details class="climate-method">
+            <summary>Model varsayımları, veri kapsamı ve sınırlar</summary>
+            <div id="climate-method-copy">
+              <p>Model ayrıntıları yükleniyor…</p>
+            </div>
+          </details>
+        </section>
       </section>
 
       <section class="insights-grid" id="data-section">
@@ -191,6 +247,7 @@
             <div><span class="source-badge ibb">İBB</span><p>Birincil · hava kalitesi göstergeleri</p><i class="ready"></i></div>
             <div><span class="source-badge kaggle">K</span><p>Destekleyici · açık veri setleri</p><i class="optional"></i></div>
             <div><span class="source-badge hf">HF</span><p>Destekleyici · tamamlayıcı veri katalogları</p><i class="optional"></i></div>
+            <div><span class="source-badge ibb">CAMS</span><p>Destekleyici · iklim/ozon model verileri</p><i class="optional"></i></div>
           </div>
         </article>
 
@@ -214,6 +271,6 @@
       </footer>
     </main>
   </div>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

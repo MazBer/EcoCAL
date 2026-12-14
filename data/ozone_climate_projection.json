@@ -1,0 +1,119 @@
+{
+  "metadata": {
+    "model": "Bayesian quadratic-temperature regression; year-block bootstrap",
+    "version": 1,
+    "generatedAt": "2026-12-14",
+    "source": "Open-Meteo Air Quality API, CAMS Europe model output; paired with ERA5 weather via Open-Meteo",
+    "sourceType": "modelled_reanalysis_not_station_measurements",
+    "period": {
+      "startYear": 2013,
+      "endYear": 2025,
+      "months": [
+        6,
+        7,
+        8
+      ]
+    },
+    "districts": [
+      "Başakşehir",
+      "Esenyurt",
+      "Fatih",
+      "Sarıyer"
+    ],
+    "excludedDistricts": [
+      "Kartal"
+    ],
+    "observationCount": 4784,
+    "summerCount": 13,
+    "bootstrapReplicates": 600,
+    "posteriorDraws": 10000,
+    "outcome": "Daily maximum rolling 8-hour ozone concentration (µg/m³)",
+    "temperatureVariable": "Daily maximum temperature (°C)",
+    "thresholdUgM3": 100.0,
+    "thresholdNote": "Günlük en yüksek 8 saatlik değerler 100 µg/m³ ile karşılaştırılır. DSÖ'nün resmi kılavuzu tepe sezon göstergesi kullanır; bu nedenle bu çıktı bir aşım-günü senaryosudur, mevzuata uyum değerlendirmesi değildir.",
+    "coverageNote": "Yalnızca kapsanan tüm yıllarda yaz verisi eksiksiz olan dört ilçe karşılaştırılır. Kartal'ın günlük serisi 2015 sonrasında eksik olduğu için dışarıda bırakılmıştır.",
+    "uncertaintyNote": "Aralıklar Bayesyen katsayı/artık belirsizliğini ve tam yaz yıllarının yeniden örneklenmesini birleştirir. Bölgeler arası ortak model hataları ilçe aşım olasılıklarının bağımsız olmamasına yol açabilir.",
+    "interpretationNote": "Sıcaklık kaydırılırken güneş ışınımı, nem, rüzgâr, yağış, azot dioksit, yıl eğilimi ve ilçe sabit tutulur. Bu koşullu bir ilişki senaryosudur; nedensel etki veya uzun vadeli iklim tahmini değildir."
+  },
+  "temperatureEffect": {
+    "unit": "µg/m³ ozone per 1°C",
+    "estimate": 1.757,
+    "posteriorCredible95": [
+      1.596,
+      1.909
+    ],
+    "bootstrap95": [
+      1.006,
+      2.383
+    ],
+    "probabilityPositive": 1.0
+  },
+  "baseline": {
+    "expectedExceedanceDaysPerSummer": 14.701,
+    "bootstrap95": [
+      7.77,
+      19.529
+    ],
+    "historicalModelledExceedanceDaysPerSummer": 13.923
+  },
+  "validation": {
+    "method": "Leave-one-summer-year-out cross-validation",
+    "ozoneRmseUgM3": 11.666
+  },
+  "scenarios": [
+    {
+      "warmingC": 1,
+      "ozoneChangeUgM3": 1.846,
+      "ozoneChangeBootstrap95": [
+        1.153,
+        2.432
+      ],
+      "expectedExceedanceDaysPerSummer": 18.205,
+      "expectedExceedanceDaysBootstrap95": [
+        9.407,
+        23.613
+      ],
+      "additionalExceedanceDaysPerSummer": 3.451,
+      "additionalExceedanceDaysBootstrap95": [
+        1.59,
+        4.875
+      ]
+    },
+    {
+      "warmingC": 2,
+      "ozoneChangeUgM3": 3.885,
+      "ozoneChangeBootstrap95": [
+        2.472,
+        5.063
+      ],
+      "expectedExceedanceDaysPerSummer": 22.509,
+      "expectedExceedanceDaysBootstrap95": [
+        11.386,
+        29.477
+      ],
+      "additionalExceedanceDaysPerSummer": 7.693,
+      "additionalExceedanceDaysBootstrap95": [
+        3.573,
+        10.856
+      ]
+    },
+    {
+      "warmingC": 3,
+      "ozoneChangeUgM3": 6.168,
+      "ozoneChangeBootstrap95": [
+        3.893,
+        7.914
+      ],
+      "expectedExceedanceDaysPerSummer": 27.662,
+      "expectedExceedanceDaysBootstrap95": [
+        13.821,
+        36.044
+      ],
+      "additionalExceedanceDaysPerSummer": 12.672,
+      "additionalExceedanceDaysBootstrap95": [
+        5.936,
+        18.071
+      ]
+    }
+  ]
+}

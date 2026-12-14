@@ -20,7 +20,7 @@
 .dataset-card.hidden { display: none; }
 .dataset-card-head { display: grid; grid-template-columns: 48px 1fr 28px; align-items: center; gap: 10px; min-height: 52px; padding-bottom: 12px; border-bottom: 1px solid #edf0ec; }
 .source-logo { width: 48px; height: 48px; border-radius: 9px; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 900; letter-spacing: -.2px; }
-.tuik-logo { background: #2d684b; }.ibb-logo { background: #39728a; }.kaggle-logo { background: #287fb9; }.hf-logo { background: #d3a23e; }
+.tuik-logo { background: #2d684b; }.ibb-logo { background: #39728a; }.kaggle-logo { background: #287fb9; }.hf-logo { background: #d3a23e; }.climate-logo { background: #56816a; text-align: center; font-size: 8px; line-height: 1.15; }
 .dataset-card-head p { margin: 0 0 4px; color: #96a198; font-size: 8px; font-weight: 800; letter-spacing: .6px; }
 .dataset-card-head h3 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1.25; }
 .dataset-card-head a { width: 28px; height: 28px; border: 1px solid #e3e8e1; border-radius: 7px; display: grid; place-items: center; color: #7d8981; transition: background .18s ease, color .18s ease, transform .18s ease; }

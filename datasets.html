@@ -45,26 +45,26 @@
           <h1>Veri Setleri</h1>
         </div>
         <div class="top-actions">
-          <span class="status-pill"><i></i> 4 kaynak ailesi</span>
+          <span class="status-pill"><i></i> 5 kaynak ailesi</span>
         </div>
       </header>
 
       <section class="dataset-summary">
         <div>
           <span>TOPLAM KAYNAK</span>
-          <strong>4</strong>
+          <strong>5</strong>
         </div>
         <div>
           <span>RESMÎ BİRİNCİL</span>
           <strong>2</strong>
         </div>
         <div>
-          <span>TAHMİNİ ÇEVRİM</span>
-          <strong>Yıllık</strong>
+          <span>TOPLULAŞTIRMA</span>
+          <strong>Günlük / yıllık</strong>
         </div>
         <div>
           <span>VERİ DURUMU</span>
-          <strong class="demo-status">Demo / Sentetik</strong>
+          <strong class="demo-status">Ölçüm + model verisi</strong>
         </div>
       </section>
 
@@ -151,6 +151,24 @@
           </div>
           <div class="variable-list"><span>Hava kalitesi</span><span>Hava durumu</span><span>Trafik</span><span>Nüfus</span></div>
           <div class="preprocess"><strong>Ön işleme:</strong> Veri kartı, lisans, sürüm ve bireysel veri riski kontrolü sonrası yıllık ISO yıl alanına dönüştür; doğrulanmamış veri olarak işaretle.</div>
+        </article>
+
+        <article class="dataset-card" data-type="support">
+          <div class="dataset-card-head">
+            <span class="source-logo climate-logo">ERA5<br>+ CAMS</span>
+            <div><p>DESTEKLEYİCİ · İKLİM MODELİ</p><h3>Open-Meteo Hava ve Hava Kalitesi</h3></div>
+            <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener" aria-label="Open-Meteo Air Quality API">
+              <svg viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z"/></svg>
+            </a>
+          </div>
+          <div class="dataset-meta">
+            <div><span>Kapsam</span><strong>4 İstanbul ilçesi · model hücreleri</strong></div>
+            <div><span>Dönem</span><strong>2013–2025 · Haziran–Ağustos</strong></div>
+            <div><span>Frekans</span><strong>Saatlik → günlük</strong></div>
+            <div><span>Düzey</span><strong>CAMS Avrupa + ERA5</strong></div>
+          </div>
+          <div class="variable-list"><span>O₃ günlük maks. 8 saat</span><span>Sıcaklık</span><span>Güneş ışınımı</span><span>Nem</span><span>Rüzgâr</span><span>Yağış</span><span>NO₂</span></div>
+          <div class="preprocess"><strong>Ön işleme:</strong> En az 6 saatlik pencereyle kayan 8 saat O₃ ortalaması; günde en az 18 saat kayıt. Kartal'ın eksik yılları nedeniyle dört ilçenin ortak dönemi kullanılır. CC BY 4.0. Bu değerler istasyon ölçümü değil, yeniden analiz/model verisidir.</div>
         </article>
       </section>
 
