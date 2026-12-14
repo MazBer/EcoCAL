@@ -11,4 +11,7 @@ Yemek geldi, ara verdik. Veri toplama konusunda spesifik hedefler belirledik. Ve
 Prototip web arayüzü üzerinde çalışmaları hızlandırdık. Yeni verisetleri eklendi. Sunum hazırlıkları yapılmaya başlandı.
 
 ## 14.00 - 15.00
-Grafikler düzeltildi ve harita eklendi.
+Grafikler düzeltildi ve harita eklendi. Sunum tamamlandı ve sunum bölüşüldü. 
+
+## 15.00 - 16.00
+Yorumlama ve gelecek tahmini için yapay zeka eğitildi. Hata düzeltmeleri yapıldı.

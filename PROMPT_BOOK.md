@@ -51,3 +51,63 @@
     Senaryo seçimi (+1°C, +2°C, +3°C), katsayı (k) aralığı, bootstrap belirsizlik bantları ve DSÖ 100 µg/m³ eşik aşımı gün sayısı artışını grafiklere ve özet kartlara aktaracak net bir veri/API çıktısı kurgula.
 
     Model varsayımlarını, belirsizlik kaynaklarını ve istatistiksel sınırları şeffaf biçimde açıkla.
+
+---
+
+Model eğitimi sorunsuz bitti app.py dosyasını çalıştırınca da böyle oldu: C:\Users\onurk\AppData\Local\Programs\Python\Python313\python.exe C:\Users\onurk\Desktop\EcoCAL\app.py 
+2026-12-14 15:19:51.013 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-14 15:19:51.034 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-14 15:19:51.036 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+Traceback (most recent call last):
+  File "C:\Users\onurk\AppData\Local\Programs\Python\Python313\Lib\site-packages\streamlit\elements\spinner.py", line 121, in spinner
+    create_transient, clear_transient = self.dg._transient(
+                                        ~~~~~~~~~~~~~~~~~~^
+        element_proto,
+        ^^^^^^^^^^^^^^
+        layout_config=layout_config,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\onurk\AppData\Local\Programs\Python\Python313\Lib\site-packages\streamlit\delta_generator.py", line 766, in _transient
+    transient_cursor = self._get_transient_cursor()
+  File "C:\Users\onurk\AppData\Local\Programs\Python\Python313\Lib\site-packages\streamlit\delta_generator.py", line 506, in _get_transient_cursor
+    raise NoSessionContext("Cursor is not set")
+streamlit.errors.NoSessionContext: Cursor is not set
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\onurk\Desktop\EcoCAL\app.py", line 55, in <module>
+    P = model_yukle()
+  File "C:\Users\onurk\AppData\Local\Programs\Python\Python313\Lib\site-packages\streamlit\runtime\caching\cache_utils.py", line 830, in __call__
+    return self._get_or_create_cached_value(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        args, kwargs, spinner_message, call_timer
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\onurk\AppData\Local\Programs\Python\Python313\Lib\site-packages\streamlit\runtime\caching\cache_utils.py", line 896, in _get_or_create_cached_value
+    return self._handle_cache_miss(
+           ~~~~~~~~~~~~~~~~~~~~~~~^
+        cache, value_key, func_args, func_kwargs, call_timer
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\onurk\AppData\Local\Programs\Python\Python313\Lib\site-packages\streamlit\runtime\caching\cache_utils.py", line 966, in _handle_cache_miss
+    computed_value = self._info.func(*func_args, **func_kwargs)
+  File "C:\Users\onurk\Desktop\EcoCAL\app.py", line 24, in model_yukle
+    paket = joblib.load("sonuclar/model.joblib")
+  File "C:\Users\onurk\AppData\Local\Programs\Python\Python313\Lib\site-packages\joblib\numpy_pickle.py", line 650, in load
+    with open(filename, 'rb') as f:
+         ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'sonuclar/model.joblib'
+
+Process finished with exit code 1
+
+Sanırım kayıt sonuçlar klasörüne yapılmamış. Model_egit dosyasının sonuçları nereye kaydettiğini kontrol et ve kodu  ona göre düzenle
+
+---
+
+Kendi internetimizi kullansak Kartal'ın verilerini de indirebilir miyiz? O da olursa iyi olur çünkü. Şu an çalışan veri_cek.py dosyasını durdurayım mı ne yapayım? Kartal verisini kendi internetimizen nasıl çekerim?
+
+---
