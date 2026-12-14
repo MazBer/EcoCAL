@@ -19,9 +19,12 @@ Ardından `http://localhost:8000` adresini açın.
 - Çift eksen veya normalize görünümü kullanın.
 - Grafikteki serilere tıklayarak görünürlüklerini değiştirin; noktaların üzerine gelerek değerleri inceleyin.
 - Veri kataloğu için **Veri setleri** sekmesini açın.
+- **İlçe haritası** sayfasında İBB istasyon ölçümlerinin ilçe bazlı yıllık ortalamalarını inceleyin.
 
 ## Veri
 
 İBB’nin saatlik ölçümleri yıllık ortalamalara dönüştürülür. Kaggle’daki Kandilli veri seti destekleyici kaynak olarak kullanılır. İşlenmiş yıllık veriler `ibb_hava/` ve `data/kandilli/` klasörlerindedir.
 
 İBB 2026 verisi yılın tamamını kapsamaz. Gösterilen demo değerleri ve uzun vadeli projeksiyonlar kesin ölçüm veya tahmin değildir; projeksiyonlar basit doğrusal eğilime dayanır.
+
+İlçe haritası yalnızca İBB istasyon adlarıyla ilçesi belirlenebilen ölçüm noktalarını içerir. Ölçüm olmayan ilçeler için değer üretilmez. Harita sınırları geoBoundaries / OpenStreetMap kaynaklıdır.
