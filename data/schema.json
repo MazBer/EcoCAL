@@ -1,0 +1,22 @@
+{
+  "dataset": "EcoCAL Istanbul annual environmental indicators",
+  "status": "demo-synthetic",
+  "grain": "year",
+  "region": "Istanbul",
+  "fields": {
+    "year": "integer",
+    "pm25": "number µg/m³",
+    "pm10": "number µg/m³",
+    "no2": "number µg/m³",
+    "population": "number million",
+    "vehicles": "number million",
+    "traffic": "number 0-100 index",
+    "temperature": "number °C"
+  },
+  "source_priority": ["IBB", "TUIK", "Kaggle", "Hugging Face"],
+  "aggregation": {
+    "daily_or_monthly": "mean for concentration and meteorology; sum for population/vehicle annual statistics",
+    "missing_values": "interpolate only within the same variable and source; otherwise leave null",
+    "annual_output": "join on ISO year after timezone and unit normalization"
+  }
+}

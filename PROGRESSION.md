@@ -3,3 +3,6 @@ Bütün Hackathon süreci içerisindeki yaptıklarımızın özeti.
 
 ## 11.00 - 12.00
 Kullanabileceğimizi düşündüğümüz veri setleri araştırdık ve bunları sonra kullanmak üzere kaydettik. Seçmiş olduğumuz tema üzerinden kendimize bir problem belirledik ve bunun üzerine nasıl bir prototip oluşturabileceğimize dair tartıştıp araştırmada bulunduk. GitHub reposu açılıp başlangıç dosyaları eklendi.
+
+## 12.00 - 13.00
+Yemek geldi, ara verdik. Veri toplama konusunda spesifik hedefler belirledik. Veri toplama konusunda yapay zekadan yardım almaya başladık. Çok fazla veri setinin yönetimi zor. İlk tasarımlar ortaya çıkmaya başladı.

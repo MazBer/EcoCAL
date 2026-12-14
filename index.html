@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07110d">
+  <title>EcoCAL — İstanbul Hava Kirliliği Veri Ekranı</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><path d="M31.5 8.5C21 9 13 15 11.5 25.5c6.5-1 11-4.5 13.5-10.5-1.5 8-6 12.5-14 15 8.5 3 18-1.5 20.5-21.5Z" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <strong>EcoCAL</strong>
+          <span>İstanbul çevre verileri</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Ana menü">
+        <button class="nav-item active" type="button">
+          <svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg>
+          Genel görünüm
+        </button>
+        <a class="nav-item" href="datasets.html">
+          <svg viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Zm0 2.3 5.2 2.6L12 10.5 6.8 7.9 12 5.3ZM6 9.5l5 2.5v6l-5-2.5v-6Zm7 8.5v-6l5-2.5v6l-5 2.5Z"/></svg>
+          Veri setleri
+        </a>
+        <button class="nav-item" type="button" data-scroll="#method-section">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z"/></svg>
+          Metodoloji
+        </button>
+      </nav>
+
+      <div class="sidebar-data">
+        <span>Veri güncellemesi</span>
+        <strong><i></i> Statik veri seti</strong>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">VERİ ANALİZ PANELİ</p>
+          <h1>Hava Kalitesi &amp; Etkenler</h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" id="refresh-button" type="button" title="Veriyi yeniden yükle" aria-label="Veriyi yeniden yükle">
+            <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.34 5.66l1.42-1.42A6 6 0 1 1 18 10l-3-3h7v7l-2-3Z"/></svg>
+          </button>
+          <span class="status-pill"><i></i> İstanbul</span>
+        </div>
+      </header>
+
+      <section class="filters" aria-label="Grafik filtreleri">
+        <div class="filter-group primary-metric">
+          <label for="metric-select">Hava kirliliği metriği</label>
+          <div class="select-wrap">
+            <select id="metric-select">
+              <option value="pm25">PM2.5 konsantrasyonu</option>
+              <option value="pm10">PM10 konsantrasyonu</option>
+              <option value="no2">NO₂ konsantrasyonu</option>
+            </select>
+            <svg viewBox="0 0 20 20"><path d="m5 7.5 5 5 5-5"/></svg>
+          </div>
+        </div>
+
+        <fieldset class="filter-group variables">
+          <legend>Karşılaştırılacak değişkenler</legend>
+          <div class="checkbox-row" id="variable-controls">
+            <label><input type="checkbox" value="population" checked><span>Nüfus</span></label>
+            <label><input type="checkbox" value="vehicles" checked><span>Motorlu taşıt</span></label>
+            <label><input type="checkbox" value="traffic"><span>Trafik yoğunluğu</span></label>
+            <label><input type="checkbox" value="temperature"><span>Sıcaklık</span></label>
+          </div>
+        </fieldset>
+
+        <div class="filter-group view-mode">
+          <span>Görünüm</span>
+          <div class="segmented" id="view-mode" role="group" aria-label="Görünüm modu">
+            <button type="button" data-mode="dual" class="active">Çift eksen</button>
+            <button type="button" data-mode="normalized">Normalize</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="chart-card">
+        <div class="chart-header">
+          <div>
+            <h2 id="chart-title">Yıllara göre PM2.5 ve ilişkili değişkenler</h2>
+            <p id="chart-subtitle">2015–2024 · İstanbul</p>
+          </div>
+          <div class="legend" id="chart-legend" aria-label="Grafik açıklaması"></div>
+        </div>
+
+        <div class="year-range">
+          <label for="start-year">Başlangıç</label>
+          <select id="start-year"></select>
+          <label for="end-year">Bitiş</label>
+          <select id="end-year"></select>
+          <div class="range-track" aria-hidden="true"><span id="range-fill"></span></div>
+        </div>
+
+        <div class="chart-wrap" id="chart-wrap">
+          <svg id="chart" role="img" aria-label="Hava kirliliği karşılaştırma grafiği"></svg>
+          <div class="tooltip" id="tooltip" role="tooltip"></div>
+        </div>
+
+        <div class="assessment" id="assessment" aria-live="polite">
+          <div class="assessment-heading">
+            <span class="assessment-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-7 7v3l-2 3v2h18v-2l-2-3v-3a7 7 0 0 0-7-7Zm-2 18h4a2 2 0 0 1-4 0Z"/></svg>
+            </span>
+            <div>
+              <p>DİNAMİK DEĞERLENDİRME</p>
+              <h3>Veri odaklı eğilim özeti</h3>
+            </div>
+            <span class="confidence-badge" id="confidence-badge">Örnek veri</span>
+          </div>
+          <div class="assessment-grid">
+            <p id="trend-summary"></p>
+            <p id="jump-summary"></p>
+            <p id="correlation-summary"></p>
+          </div>
+          <div class="caution-note">
+            <strong>Yorum sınırı:</strong> Korelasyon neden-sonuç göstermez. Meteoroloji, enerji üretimi, ulaşım politikaları ve istasyon temsili gibi bilinmeyen ortak etmenler ilişkileri etkileyebilir.
+          </div>
+        </div>
+      </section>
+
+      <section class="insights-grid" id="data-section">
+        <article class="insight-card">
+          <div class="card-heading">
+            <span class="card-icon source-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Zm0 2.3 5.2 2.6L12 10.5 6.8 7.9 12 5.3ZM6 9.5l5 2.5v6l-5-2.5v-6Zm7 8.5v-6l5-2.5v6l-5 2.5Z"/></svg>
+            </span>
+            <div><p>VERİ KATMANI</p><h3>Kaynak durumu</h3></div>
+          </div>
+          <div class="source-list">
+            <div><span class="source-badge tuik">TÜİK</span><p>Birincil · nüfus ve araç istatistikleri</p><i class="ready"></i></div>
+            <div><span class="source-badge ibb">İBB</span><p>Birincil · hava kalitesi göstergeleri</p><i class="ready"></i></div>
+            <div><span class="source-badge kaggle">K</span><p>Destekleyici · açık veri setleri</p><i class="optional"></i></div>
+            <div><span class="source-badge hf">HF</span><p>Destekleyici · tamamlayıcı veri katalogları</p><i class="optional"></i></div>
+          </div>
+        </article>
+
+        <article class="insight-card" id="method-section">
+          <div class="card-heading">
+            <span class="card-icon method-icon">
+              <svg viewBox="0 0 24 24"><path d="M4 19V5h2v12h14v2H4Zm3-3V9h3v7H7Zm5 0V6h3v10h-3Zm5 0v-5h3v5h-3Z"/></svg>
+            </span>
+            <div><p>VERİ HİJYENİ</p><h3>Yıllık birleştirme</h3></div>
+          </div>
+          <div class="method-copy">
+            <p>Günlük ve aylık kayıtlar <strong>yıllık ortalama</strong> veya <strong>toplam</strong> yöntemine göre birleştirilir. Eksik değerler yalnızca aynı serinin geçerli komşu gözleminden türetilir.</p>
+            <div class="method-tags"><span>UTC → Yerel tarih</span><span>Birimi standartlaştır</span><span>Outlier kontrolü</span></div>
+          </div>
+        </article>
+      </section>
+
+      <footer>
+        <span>EcoCAL · İstanbul çevresel veri prototipi</span>
+        <span><i></i> Veriler demo/sentetik olarak işaretlenmiştir</span>
+      </footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
